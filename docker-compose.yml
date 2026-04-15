@@ -1,0 +1,33 @@
+version: "3.9"
+
+services:
+  api:
+    build: ./StudentManagementSystemApi
+    container_name: student_management_api
+    depends_on:
+      - db
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ConnectionStrings__DefaultConnection=Server=db;Database=StudentManagementDb;User Id=sa;Password=Your_strong_Password123;TrustServerCertificate=True;
+      - JwtSettings__Key=CHANGE_THIS_DOCKER_SECRET_KEY_TO_A_LONG_RANDOM_VALUE
+      - JwtSettings__Issuer=StudentManagementSystemApi
+      - JwtSettings__Audience=StudentManagementSystemApiClient
+      - JwtSettings__ExpiryMinutes=60
+      - JwtSettings__ValidUsername=admin
+      - JwtSettings__ValidPassword=Admin@123
+    ports:
+      - "5000:8080"
+
+  db:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: student_management_db
+    environment:
+      - ACCEPT_EULA=Y
+      - MSSQL_SA_PASSWORD=Your_strong_Password123
+    ports:
+      - "1433:1433"
+    volumes:
+      - mssql_data:/var/opt/mssql
+
+volumes:
+  mssql_data:
